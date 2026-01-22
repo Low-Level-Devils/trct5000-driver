@@ -8,9 +8,10 @@
 #![deny(clippy::large_stack_frames)]
 
 use esp_hal::clock::CpuClock;
+use esp_hal::delay::Delay;
 use esp_hal::main;
-use esp_hal::time::{Duration, Instant};
-use log::info;
+use esp_hal::gpio::{Input, InputConfig, Level, Output, OutputConfig, Pull};
+use log::{error, info};
 
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo) -> ! {
@@ -32,12 +33,31 @@ fn main() -> ! {
     esp_println::logger::init_logger_from_env();
 
     let config = esp_hal::Config::default().with_cpu_clock(CpuClock::max());
-    let _peripherals = esp_hal::init(config);
+    let peripherals = esp_hal::init(config);
+
+    let trct5000_config = InputConfig::default().with_pull(Pull::Down);
+    let trct5000 = Input::new(peripherals.GPIO2, trct5000_config);
+
+    let led_config = OutputConfig::default();
+    let mut led = Output::new(peripherals.GPIO4, Level::Low, led_config);
+
+    let delay = Delay::new();
 
     loop {
-        info!("Hello world!");
-        let delay_start = Instant::now();
-        while delay_start.elapsed() < Duration::from_millis(500) {}
+        let line_found = trct5000.is_high();
+
+        if line_found {
+            info!("I see a line!");
+            led.set_high();
+        } else if !line_found {
+            info!("I don't see a line :(");
+            led.set_low();
+        } else {
+            error!("Theres something fishy going on");
+        }
+
+        delay.delay_millis(100);
+        
     }
 
     // for inspiration have a look at the examples at https://github.com/esp-rs/esp-hal/tree/esp-hal-v1.0.0/examples
