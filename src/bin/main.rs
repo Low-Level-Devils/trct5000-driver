@@ -44,7 +44,7 @@ fn main() -> ! {
     let delay = Delay::new();
 
     loop {
-        let line_found = trct5000.is_high();
+        let line_found = trct5000.is_low();
 
         if line_found {
             info!("I see a line!");
