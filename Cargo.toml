@@ -1,11 +1,11 @@
 [package]
 edition      = "2024"
-name         = "trct5000-driver"
+name         = "tcrt5000-driver"
 rust-version = "1.88"
 version      = "0.1.0"
 
 [[bin]]
-name = "trct5000-driver"
+name = "tcrt5000-driver"
 path = "./src/bin/main.rs"
 
 [dependencies]

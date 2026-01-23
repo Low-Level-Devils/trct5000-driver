@@ -9,8 +9,8 @@
 
 use esp_hal::clock::CpuClock;
 use esp_hal::delay::Delay;
-use esp_hal::main;
 use esp_hal::gpio::{Input, InputConfig, Level, Output, OutputConfig, Pull};
+use esp_hal::main;
 use log::{error, info};
 
 #[panic_handler]
@@ -57,7 +57,6 @@ fn main() -> ! {
         }
 
         delay.delay_millis(100);
-        
     }
 
     // for inspiration have a look at the examples at https://github.com/esp-rs/esp-hal/tree/esp-hal-v1.0.0/examples
