@@ -9,9 +9,10 @@
 
 use esp_hal::clock::CpuClock;
 use esp_hal::delay::Delay;
-use esp_hal::gpio::{Input, InputConfig, Level, Output, OutputConfig, Pull};
+use esp_hal::gpio::{Level, Output, OutputConfig};
 use esp_hal::main;
 use log::{error, info};
+use tcrt5000_driver::tcrt5000::{self, Tcrt5000};
 
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo) -> ! {
@@ -35,8 +36,8 @@ fn main() -> ! {
     let config = esp_hal::Config::default().with_cpu_clock(CpuClock::max());
     let peripherals = esp_hal::init(config);
 
-    let trct5000_config = InputConfig::default().with_pull(Pull::Down);
-    let trct5000 = Input::new(peripherals.GPIO2, trct5000_config);
+    let sensor_1_pin = tcrt5000::initialize_tcrt5000(peripherals.GPIO2);
+    let sensor_1 = Tcrt5000::new(sensor_1_pin, true);
 
     let led_config = OutputConfig::default();
     let mut led = Output::new(peripherals.GPIO4, Level::Low, led_config);
@@ -44,7 +45,7 @@ fn main() -> ! {
     let delay = Delay::new();
 
     loop {
-        let line_found = trct5000.is_low();
+        let line_found = sensor_1.poll_sensor();
 
         if line_found {
             info!("I see a line!");
@@ -58,6 +59,4 @@ fn main() -> ! {
 
         delay.delay_millis(100);
     }
-
-    // for inspiration have a look at the examples at https://github.com/esp-rs/esp-hal/tree/esp-hal-v1.0.0/examples
 }
